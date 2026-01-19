@@ -1,0 +1,243 @@
+loadstring([[
+local player = game.Players.LocalPlayer
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+------------------------------------------------
+-- GUI
+------------------------------------------------
+local gui = Instance.new("ScreenGui", player.PlayerGui)
+gui.Name = "ZorexUI"
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0,280,0,200)
+frame.Position = UDim2.new(0.5,-140,0.5,-100)
+frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+
+local fullSize = frame.Size
+local minimized = false
+
+------------------------------------------------
+-- TOP BAR
+------------------------------------------------
+local top = Instance.new("Frame", frame)
+top.Size = UDim2.new(1,0,0,30)
+top.BackgroundColor3 = Color3.fromRGB(45,45,45)
+top.BorderSizePixel = 0
+
+local title = Instance.new("TextLabel", top)
+title.Size = UDim2.new(1,-36,1,0)
+title.Position = UDim2.new(0,8,0,0)
+title.Text = "ZOREX"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 13
+title.TextColor3 = Color3.new(1,1,1)
+title.BackgroundTransparency = 1
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+local mini = Instance.new("TextButton", top)
+mini.Size = UDim2.new(0,30,1,0)
+mini.Position = UDim2.new(1,-30,0,0)
+mini.Text = "-"
+mini.Font = Enum.Font.GothamBold
+mini.TextSize = 18
+mini.TextColor3 = Color3.new(1,1,1)
+mini.BackgroundTransparency = 1
+
+------------------------------------------------
+-- TABS
+------------------------------------------------
+local tabs = Instance.new("Frame", frame)
+tabs.Size = UDim2.new(1,0,0,28)
+tabs.Position = UDim2.new(0,0,0,30)
+tabs.BackgroundTransparency = 1
+
+local function createTab(text,x,w)
+	local b = Instance.new("TextButton", tabs)
+	b.Size = UDim2.new(w,0,1,0)
+	b.Position = UDim2.new(x,0,0,0)
+	b.Text = text
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 12
+	b.TextColor3 = Color3.new(1,1,1)
+	b.BackgroundColor3 = Color3.fromRGB(35,35,35)
+	b.BorderSizePixel = 0
+	return b
+end
+
+local mainTab  = createTab("Main",0,0.33)
+local extraTab = createTab("Extra",0.33,0.33)
+local notesTab = createTab("Notes",0.66,0.34)
+
+------------------------------------------------
+-- CONTENT
+------------------------------------------------
+local contentY = 58
+
+local function newContent()
+	local f = Instance.new("Frame", frame)
+	f.Size = UDim2.new(1,0,1,-contentY)
+	f.Position = UDim2.new(0,0,0,contentY)
+	f.BackgroundTransparency = 1
+	f.Visible = false
+	return f
+end
+
+local mainFrame  = newContent()
+local extraFrame = newContent()
+local notesFrame = newContent()
+mainFrame.Visible = true
+
+------------------------------------------------
+-- BUTTON STYLE
+------------------------------------------------
+local function button(parent,text,y)
+	local b = Instance.new("TextButton", parent)
+	b.Size = UDim2.new(0.85,0,0,32)
+	b.Position = UDim2.new(0.075,0,y,0)
+	b.Text = text
+	b.Font = Enum.Font.Gotham
+	b.TextSize = 12
+	b.TextColor3 = Color3.new(1,1,1)
+	b.BackgroundColor3 = Color3.fromRGB(45,45,45)
+	b.BorderSizePixel = 0
+
+	local stroke = Instance.new("UIStroke", b)
+	stroke.Color = Color3.fromRGB(90,90,90)
+	stroke.Thickness = 1
+
+	return b
+end
+
+------------------------------------------------
+-- MAIN
+------------------------------------------------
+local saveBtn = button(mainFrame,"Save Position",0.1)
+
+local divider = Instance.new("Frame", mainFrame)
+divider.Size = UDim2.new(0.7,0,0,1)
+divider.Position = UDim2.new(0.15,0,0.38,0)
+divider.BackgroundColor3 = Color3.fromRGB(80,80,80)
+divider.BorderSizePixel = 0
+
+local tpBtn = button(mainFrame,"Teleport",0.44)
+
+local savedCF
+saveBtn.MouseButton1Click:Connect(function()
+	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if hrp then
+		savedCF = hrp.CFrame
+		saveBtn.Text = "Saved ✔"
+		task.delay(2.5,function()
+			if saveBtn then
+				saveBtn.Text = "Save Position"
+			end
+		end)
+	end
+end)
+
+tpBtn.MouseButton1Click:Connect(function()
+	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if hrp and savedCF then
+		hrp.CFrame = savedCF
+	end
+end)
+
+------------------------------------------------
+-- EXTRA / SPEED
+------------------------------------------------
+local speedOn = false
+local speedBtn = button(extraFrame,"Speed : OFF",0.3)
+
+speedBtn.MouseButton1Click:Connect(function()
+	speedOn = not speedOn
+	speedBtn.Text = speedOn and "Speed : ON" or "Speed : OFF"
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.WalkSpeed = speedOn and 35 or 16
+	end
+end)
+
+------------------------------------------------
+-- NOTES
+------------------------------------------------
+local note = Instance.new("TextLabel", notesFrame)
+note.Size = UDim2.new(1,0,1,0)
+note.BackgroundTransparency = 1
+note.Text = "STEAL A KROX HACK"
+note.Font = Enum.Font.GothamBlack
+note.TextSize = 16
+
+local nh = 0
+RunService.RenderStepped:Connect(function(dt)
+	nh = (nh + dt*0.15) % 1
+	note.TextColor3 = Color3.fromHSV(nh,1,1)
+end)
+
+------------------------------------------------
+-- TAB SWITCH
+------------------------------------------------
+local function select(tab)
+	mainFrame.Visible  = tab=="Main"
+	extraFrame.Visible = tab=="Extra"
+	notesFrame.Visible = tab=="Notes"
+
+	mainTab.BackgroundColor3  = tab=="Main"  and Color3.fromRGB(0,180,0) or Color3.fromRGB(35,35,35)
+	extraTab.BackgroundColor3 = tab=="Extra" and Color3.fromRGB(0,180,0) or Color3.fromRGB(35,35,35)
+	notesTab.BackgroundColor3 = tab=="Notes" and Color3.fromRGB(0,180,0) or Color3.fromRGB(35,35,35)
+end
+
+mainTab.MouseButton1Click:Connect(function() select("Main") end)
+extraTab.MouseButton1Click:Connect(function() select("Extra") end)
+notesTab.MouseButton1Click:Connect(function() select("Notes") end)
+select("Main")
+
+------------------------------------------------
+-- ALT ZØREX (RAINBOW - SADECE AÇIKKEN)
+------------------------------------------------
+local z = Instance.new("TextLabel", frame)
+z.Size = UDim2.new(1,0,0,18)
+z.Position = UDim2.new(0,0,1,-20)
+z.BackgroundTransparency = 1
+z.Text = "ZØREX"
+z.Font = Enum.Font.GothamBlack
+z.TextSize = 14
+
+local zh = 0
+RunService.RenderStepped:Connect(function(dt)
+	zh = (zh + dt*0.25) % 1
+	z.TextColor3 = Color3.fromHSV(zh,1,1)
+end)
+
+------------------------------------------------
+-- MINIMIZE
+------------------------------------------------
+mini.MouseButton1Click:Connect(function()
+	if not minimized then
+		tabs.Visible = false
+		mainFrame.Visible = false
+		extraFrame.Visible = false
+		notesFrame.Visible = false
+		z.Visible = false
+		TweenService:Create(frame,TweenInfo.new(0.25),{
+			Size = UDim2.new(0,280,0,30)
+		}):Play()
+		mini.Text = "+"
+		minimized = true
+	else
+		TweenService:Create(frame,TweenInfo.new(0.25),{
+			Size = fullSize
+		}):Play()
+		task.delay(0.25,function()
+			tabs.Visible = true
+			z.Visible = true
+			select("Main")
+		end)
+		mini.Text = "-"
+		minimized = false
+	end
+end)
+]])()
